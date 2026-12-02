@@ -28,6 +28,12 @@ jobs:
       - name: Generate file platform yang belum ada
         run: flutter create . --platforms=android,ios --org com.gpsmapcamera --project-name gps_map_camera
 
+      - name: Matikan lint release (bug lint AGP)
+        run: |
+          if [ -f android/build.gradle.kts ]; then F=android/build.gradle.kts; else F=android/build.gradle; fi
+          printf '\nsubprojects {\n    tasks.matching { it.name.startsWith("lintVital") }.configureEach { enabled = false }\n}\n' >> $F
+          tail -5 $F
+
       - run: flutter pub get
 
       - name: Build APK
