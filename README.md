@@ -9,6 +9,9 @@ Aplikasi kamera Flutter yang menambahkan watermark lokasi ke setiap foto:
 - Pratinjau watermark langsung di layar kamera
 - Flash (mati/otomatis/nyala), ganti kamera depan/belakang
 - Foto tersimpan otomatis di Galeri, album **GPS Map Camera**
+- **Otomatis landscape**: miringkan HP, foto & watermark ikut landscape (dideteksi dari sensor gerak)
+- API key Google Maps bisa diisi langsung di aplikasi lewat ikon ⚙ (tanpa build ulang)
+- Peta cadangan OpenStreetMap jika API key belum diisi atau ditolak Google
 
 ## 1. Siapkan API key Google Maps
 1. Buka https://console.cloud.google.com → buat project.
@@ -16,7 +19,7 @@ Aplikasi kamera Flutter yang menambahkan watermark lokasi ke setiap foto:
 3. **Credentials → Create credentials → API key**. Sebaiknya batasi key hanya untuk *Maps Static API*.
 4. Google mewajibkan akun penagihan (billing) aktif, tapi ada kuota gratis bulanan.
 
-Alamat diambil dari geocoder bawaan HP (gratis, tanpa key). Tanpa API key aplikasi tetap jalan, hanya peta mini diganti tulisan "Peta tidak tersedia".
+Alamat diambil dari geocoder bawaan HP (gratis, tanpa key). Tanpa API key, peta mini memakai OpenStreetMap. Jika Google menolak key (billing belum aktif, API belum diaktifkan, dsb.), alasannya muncul di layar.
 
 ## 2a. Build APK tanpa install apa pun (GitHub Actions)
 1. Upload seluruh folder ini ke repository GitHub baru.

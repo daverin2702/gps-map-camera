@@ -6,12 +6,16 @@ import '../services/watermark_data.dart';
 /// Pratinjau watermark di atas kamera (proporsinya sama dengan hasil foto).
 class WatermarkOverlay extends StatelessWidget {
   final WatermarkData data;
-  const WatermarkOverlay({super.key, required this.data});
+
+  /// Sisi terpendek pratinjau kamera; ukuran watermark mengikuti ini
+  /// (sama seperti di foto) agar tetap pas saat landscape.
+  final double? shortSide;
+  const WatermarkOverlay({super.key, required this.data, this.shortSide});
 
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(builder: (context, c) {
-      final u = c.maxWidth / 100;
+      final u = (shortSide ?? c.maxWidth) / 100;
       TextStyle st(double s, [FontWeight w = FontWeight.w400]) => TextStyle(
             color: Colors.white,
             fontSize: u * s,

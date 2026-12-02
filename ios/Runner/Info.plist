@@ -51,6 +51,8 @@
 	<string>Lokasi dibutuhkan untuk menampilkan alamat, koordinat, dan peta pada watermark foto.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Izin dibutuhkan untuk menyimpan foto ke Galeri.</string>
+	<key>NSMotionUsageDescription</key>
+	<string>Sensor gerak dipakai untuk mendeteksi posisi HP (portrait/landscape).</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Izin dibutuhkan untuk menyimpan foto ke album GPS Map Camera.</string>
 </dict>

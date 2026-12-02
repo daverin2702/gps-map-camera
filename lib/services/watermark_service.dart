@@ -13,14 +13,24 @@ import 'watermark_data.dart';
 /// Menempelkan watermark (peta + alamat + koordinat + waktu) ke foto
 /// dalam resolusi penuh, lalu mengembalikan JPEG.
 class WatermarkService {
-  static Future<Uint8List> compose(String photoPath, WatermarkData d) async {
+  /// [rotateTurns]: putar foto 90° x n searah jarum jam sebelum diberi
+  /// watermark (dipakai untuk foto landscape).
+  static Future<Uint8List> compose(String photoPath, WatermarkData d,
+      {int rotateTurns = 0}) async {
     final photo = await _decode(await File(photoPath).readAsBytes());
-    final w = photo.width.toDouble();
-    final h = photo.height.toDouble();
+    final q = rotateTurns % 4;
+    final pw = photo.width.toDouble();
+    final ph = photo.height.toDouble();
+    final w = q.isOdd ? ph : pw;
+    final h = q.isOdd ? pw : ph;
 
     final recorder = ui.PictureRecorder();
     final canvas = Canvas(recorder);
-    canvas.drawImage(photo, Offset.zero, Paint());
+    canvas.save();
+    canvas.translate(w / 2, h / 2);
+    canvas.rotate(q * math.pi / 2);
+    canvas.drawImage(photo, Offset(-pw / 2, -ph / 2), Paint());
+    canvas.restore();
 
     // Semua ukuran relatif terhadap sisi terpendek foto (1 unit = 1%).
     final u = math.min(w, h) / 100;
@@ -99,13 +109,12 @@ class WatermarkService {
       y += p.height + gap;
     }
 
-    final out = await recorder
-        .endRecording()
-        .toImage(photo.width, photo.height);
+    final outW = w.round(), outH = h.round();
+    final out = await recorder.endRecording().toImage(outW, outH);
     final raw = await out.toByteData(format: ui.ImageByteFormat.rawRgba);
     return compute(_encodeJpg, {
-      'w': photo.width,
-      'h': photo.height,
+      'w': outW,
+      'h': outH,
       'bytes': raw!.buffer.asUint8List(),
     });
   }
