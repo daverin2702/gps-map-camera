@@ -1,0 +1,76 @@
+# GPS Map Camera (Android & iOS)
+
+Aplikasi kamera Flutter yang menambahkan watermark lokasi ke setiap foto:
+
+- Peta mini Google Maps (titik merah di lokasi Anda), bisa diganti Hybrid / Normal / Satelit / Terrain
+- Nama wilayah dan alamat lengkap
+- Latitude & longitude (6 desimal), akurasi GPS, ketinggian
+- Hari, tanggal, jam, dan zona waktu (contoh: Rabu, 02/12/2026 10:30:15 WIB GMT +07:00)
+- Pratinjau watermark langsung di layar kamera
+- Flash (mati/otomatis/nyala), ganti kamera depan/belakang
+- Foto tersimpan otomatis di Galeri, album **GPS Map Camera**
+
+## 1. Siapkan API key Google Maps
+1. Buka https://console.cloud.google.com → buat project.
+2. Menu **APIs & Services → Library** → aktifkan **Maps Static API**.
+3. **Credentials → Create credentials → API key**. Sebaiknya batasi key hanya untuk *Maps Static API*.
+4. Google mewajibkan akun penagihan (billing) aktif, tapi ada kuota gratis bulanan.
+
+Alamat diambil dari geocoder bawaan HP (gratis, tanpa key). Tanpa API key aplikasi tetap jalan, hanya peta mini diganti tulisan "Peta tidak tersedia".
+
+## 2a. Build APK tanpa install apa pun (GitHub Actions)
+1. Upload seluruh folder ini ke repository GitHub baru.
+2. Repo → **Settings → Secrets and variables → Actions → New repository secret**
+   Nama: `MAPS_API_KEY`, isi: API key Anda.
+3. Tab **Actions → Build APK → Run workflow**.
+4. Setelah selesai (±5–8 menit), unduh `gps-map-camera-apk` dari bagian **Artifacts**, ekstrak, lalu pasang `app-release.apk` di HP Android.
+
+## 2b. Build di komputer sendiri
+Butuh [Flutter SDK](https://docs.flutter.dev/get-started/install) dan Android Studio.
+
+```bash
+cd gps_map_camera
+flutter create . --platforms=android,ios --org com.gpsmapcamera --project-name gps_map_camera
+flutter pub get
+
+# Android (APK)
+flutter build apk --release --dart-define=MAPS_API_KEY=AIza_KEY_ANDA
+# hasil: build/app/outputs/flutter-apk/app-release.apk
+
+# Coba langsung di HP yang tersambung USB
+flutter run --dart-define=MAPS_API_KEY=AIza_KEY_ANDA
+```
+
+`flutter create .` hanya membuat file yang belum ada; `AndroidManifest.xml` dan `Info.plist` (berisi izin kamera, lokasi, galeri) yang sudah disediakan tidak akan ditimpa.
+
+Atau isi API key langsung di `lib/config.dart` agar tidak perlu `--dart-define`.
+
+## iOS
+iOS **wajib** dibangun di Mac dengan Xcode:
+```bash
+flutter create . --platforms=android,ios --org com.gpsmapcamera --project-name gps_map_camera
+cd ios && pod install && cd ..
+open ios/Runner.xcworkspace   # pilih Team (Apple ID) di Signing & Capabilities
+flutter run --release --dart-define=MAPS_API_KEY=AIza_KEY_ANDA
+```
+Jika `pod install` meminta versi iOS, buka `ios/Podfile` dan set `platform :ios, '13.0'`.
+Distribusi ke banyak iPhone memerlukan Apple Developer Program (TestFlight/App Store).
+
+## Struktur kode
+```
+lib/
+  main.dart                      # entry point
+  config.dart                    # API key, nama album
+  screens/camera_screen.dart     # layar kamera utama
+  screens/preview_screen.dart    # lihat foto terakhir
+  services/location_service.dart # GPS + alamat
+  services/map_service.dart      # gambar peta Google Static Maps
+  services/watermark_service.dart# menggambar watermark ke foto resolusi penuh
+  services/watermark_data.dart   # format teks koordinat & waktu
+  widgets/watermark_overlay.dart # pratinjau watermark di kamera
+```
+
+## Ubah tampilan
+- Teks label: `AppConfig.badgeText` di `lib/config.dart`
+- Zoom peta: `'zoom': '17'` di `map_service.dart`
+- Ukuran/warna kartu: `watermark_service.dart` (foto) dan `watermark_overlay.dart` (pratinjau) — ubah keduanya agar sama.
