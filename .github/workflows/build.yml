@@ -48,7 +48,7 @@ jobs:
     # Build iOS tanpa tanda tangan -> file .ipa.
     # Pasang ke iPhone dengan Sideloadly / AltStore memakai Apple ID Anda
     # (alat itu yang menandatangani ulang). Lihat README bagian iOS.
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
 
