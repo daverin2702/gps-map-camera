@@ -61,12 +61,16 @@ jobs:
 
       - run: flutter pub get
 
-      - name: Siapkan Podfile (iOS 13+)
+      - name: Siapkan Podfile jika ada (iOS 13+)
         run: |
           flutter build ios --config-only --release --no-codesign
-          sed -i '' "s/^# *platform :ios.*/platform :ios, '13.0'/" ios/Podfile
-          if ! grep -q "^platform :ios" ios/Podfile; then printf "platform :ios, '13.0'\n" | cat - ios/Podfile > /tmp/Podfile && mv /tmp/Podfile ios/Podfile; fi
-          grep -n "platform :ios" ios/Podfile
+          if [ -f ios/Podfile ]; then
+            sed -i '' "s/^# *platform :ios.*/platform :ios, '13.0'/" ios/Podfile
+            if ! grep -q "^platform :ios" ios/Podfile; then printf "platform :ios, '13.0'\n" | cat - ios/Podfile > /tmp/Podfile && mv /tmp/Podfile ios/Podfile; fi
+            grep -n "platform :ios" ios/Podfile
+          else
+            echo "Tidak ada Podfile (Swift Package Manager dipakai), lewati."
+          fi
 
       - name: Build iOS (tanpa codesign)
         run: flutter build ios --release --no-codesign --dart-define=MAPS_API_KEY=${{ secrets.MAPS_API_KEY }}
