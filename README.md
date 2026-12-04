@@ -49,7 +49,16 @@ flutter run --dart-define=MAPS_API_KEY=AIza_KEY_ANDA
 Atau isi API key langsung di `lib/config.dart` agar tidak perlu `--dart-define`.
 
 ## iOS
-iOS **wajib** dibangun di Mac dengan Xcode:
+
+### Cara A — tanpa Mac (GitHub Actions + Sideloadly)
+1. Setiap push, GitHub otomatis mem-build iOS di server Mac. Buka tab **Actions** → run terbaru → **Artifacts** → unduh **gps-map-camera-ipa** dan ekstrak (`gps-map-camera-unsigned.ipa`).
+2. Di komputer Windows/Mac, pasang **Sideloadly** (https://sideloadly.io) dan iTunes/Apple Devices.
+3. Sambungkan iPhone pakai kabel, buka Sideloadly, seret file .ipa, isi **Apple ID** Anda, klik **Start**.
+4. Di iPhone: **Pengaturan → Umum → VPN & Manajemen Perangkat** → percayai Apple ID Anda. Untuk iOS 16+, aktifkan juga **Pengaturan → Privasi & Keamanan → Mode Pengembang**.
+
+Dengan Apple ID gratis, aplikasi berlaku **7 hari** lalu perlu dipasang ulang (Sideloadly bisa refresh otomatis). Dengan Apple Developer Program (berbayar) berlaku 1 tahun dan bisa dibagikan lewat TestFlight.
+
+### Cara B — dengan Mac
 ```bash
 flutter create . --platforms=android,ios --org com.gpsmapcamera --project-name gps_map_camera
 cd ios && pod install && cd ..
@@ -57,7 +66,6 @@ open ios/Runner.xcworkspace   # pilih Team (Apple ID) di Signing & Capabilities
 flutter run --release --dart-define=MAPS_API_KEY=AIza_KEY_ANDA
 ```
 Jika `pod install` meminta versi iOS, buka `ios/Podfile` dan set `platform :ios, '13.0'`.
-Distribusi ke banyak iPhone memerlukan Apple Developer Program (TestFlight/App Store).
 
 ## Struktur kode
 ```

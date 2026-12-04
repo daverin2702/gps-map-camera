@@ -45,15 +45,40 @@ jobs:
           path: build/app/outputs/flutter-apk/app-release.apk
 
   ios:
-    # Menghasilkan build iOS TANPA tanda tangan (untuk cek kompilasi).
-    # Untuk dipasang di iPhone tetap perlu Mac + Xcode + Apple ID.
+    # Build iOS tanpa tanda tangan -> file .ipa.
+    # Pasang ke iPhone dengan Sideloadly / AltStore memakai Apple ID Anda
+    # (alat itu yang menandatangani ulang). Lihat README bagian iOS.
     runs-on: macos-latest
-    if: github.event_name == 'workflow_dispatch'
     steps:
       - uses: actions/checkout@v4
+
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
-      - run: flutter create . --platforms=android,ios --org com.gpsmapcamera --project-name gps_map_camera
+
+      - name: Generate file platform yang belum ada
+        run: flutter create . --platforms=android,ios --org com.gpsmapcamera --project-name gps_map_camera
+
       - run: flutter pub get
-      - run: flutter build ios --release --no-codesign --dart-define=MAPS_API_KEY=${{ secrets.MAPS_API_KEY }}
+
+      - name: Siapkan Podfile (iOS 13+)
+        run: |
+          flutter build ios --config-only --release --no-codesign
+          sed -i '' "s/^# *platform :ios.*/platform :ios, '13.0'/" ios/Podfile
+          if ! grep -q "^platform :ios" ios/Podfile; then printf "platform :ios, '13.0'\n" | cat - ios/Podfile > /tmp/Podfile && mv /tmp/Podfile ios/Podfile; fi
+          grep -n "platform :ios" ios/Podfile
+
+      - name: Build iOS (tanpa codesign)
+        run: flutter build ios --release --no-codesign --dart-define=MAPS_API_KEY=${{ secrets.MAPS_API_KEY }}
+
+      - name: Bungkus jadi .ipa
+        run: |
+          mkdir -p Payload
+          cp -R build/ios/iphoneos/Runner.app Payload/
+          zip -qr gps-map-camera-unsigned.ipa Payload
+          ls -lh gps-map-camera-unsigned.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gps-map-camera-ipa
+          path: gps-map-camera-unsigned.ipa
