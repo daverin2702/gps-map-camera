@@ -10,6 +10,9 @@ on:
   push:
     branches: [main, master]
 
+permissions:
+  contents: write
+
 jobs:
   android:
     runs-on: ubuntu-latest
@@ -36,6 +39,14 @@ jobs:
 
       - run: flutter pub get
 
+      # Pakai kunci tanda tangan TETAP dari repo. Tanpa ini setiap build
+      # memakai kunci acak baru, sehingga APK baru tidak bisa dipasang
+      # menimpa versi lama ("Aplikasi tidak terpasang").
+      - name: Pasang kunci tanda tangan tetap
+        run: |
+          mkdir -p ~/.android
+          cp ci/signing.keystore ~/.android/debug.keystore
+
       - name: Build APK
         run: flutter build apk --release --dart-define=MAPS_API_KEY=${{ secrets.MAPS_API_KEY }}
 
@@ -43,6 +54,17 @@ jobs:
         with:
           name: gps-map-camera-apk
           path: build/app/outputs/flutter-apk/app-release.apk
+
+      # Rilis di GitHub: file .apk langsung (bukan .zip), bisa diunduh dari HP.
+      - name: Siapkan file rilis
+        run: cp build/app/outputs/flutter-apk/app-release.apk GPS-Map-Camera.apk
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: GPS Map Camera (build ${{ github.run_number }})
+          body: Unduh GPS-Map-Camera.apk di bawah lalu pasang di HP Android.
+          files: GPS-Map-Camera.apk
 
   ios:
     # Build iOS tanpa tanda tangan -> file .ipa.
@@ -83,6 +105,7 @@ jobs:
           ls -lh gps-map-camera-unsigned.ipa
 
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         with:
           name: gps-map-camera-ipa
           path: gps-map-camera-unsigned.ipa
