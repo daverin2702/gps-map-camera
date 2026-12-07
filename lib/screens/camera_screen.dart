@@ -202,12 +202,20 @@ class _CameraScreenState extends State<CameraScreen>
   }
 
   /// Putaran foto (kelipatan 90° searah jarum jam) agar tersimpan tegak.
-  int get _photoTurns => switch (_orientation) {
-        DeviceOrientation.landscapeLeft => 3,
-        DeviceOrientation.landscapeRight => 1,
-        DeviceOrientation.portraitDown => 2,
-        _ => 0,
-      };
+  ///
+  /// Kamera depan menghadap ke arah sebaliknya, sehingga arah putar
+  /// landscape-nya terbalik dibanding kamera belakang (kalau tidak,
+  /// foto selfie landscape tersimpan terbalik 180°).
+  int get _photoTurns {
+    final front = _cameras.isNotEmpty &&
+        _cameras[_camIndex].lensDirection == CameraLensDirection.front;
+    return switch (_orientation) {
+      DeviceOrientation.landscapeLeft => front ? 1 : 3,
+      DeviceOrientation.landscapeRight => front ? 3 : 1,
+      DeviceOrientation.portraitDown => 2,
+      _ => 0,
+    };
+  }
 
   // ---------------- Lokasi ----------------
 
